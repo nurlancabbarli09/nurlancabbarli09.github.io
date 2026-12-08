@@ -867,6 +867,80 @@ kbd {
   margin: 0 auto;
 }
 
+/* Project 2 Pressure-Plate Animated Photo Viewer (GSAP-driven) */
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(6, 10, 15, 0.86);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.lightbox-card {
+  width: min(980px, 100%);
+  padding: 14px;
+  background: #141c26;
+  border: 3px solid var(--accent-gold);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  will-change: transform, opacity;
+}
+
+.lightbox-bar,
+.lightbox-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lightbox-hint {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.circular-carousel-host {
+  position: relative;
+  width: 100%;
+  height: min(64vh, 520px);
+  background: #0a0f15;
+  border: 2px solid #273444;
+  overflow: hidden;
+  color: var(--text-main);
+}
+
+.lightbox-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lightbox-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1px solid #4c5f75;
+  background: #222d3a;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.lightbox-dot.active {
+  background: var(--accent-gold);
+  border-color: #ffffff;
+  transform: scale(1.2);
+}
+
 /* Skills */
 .skills-list {
   display: flex;
@@ -1191,6 +1265,10 @@ kbd {
 
   .dir-tabs {
     grid-template-columns: 1fr;
+  }
+
+  .lightbox-hint {
+    display: none;
   }
 
   .rope-prompt {

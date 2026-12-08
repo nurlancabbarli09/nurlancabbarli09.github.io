@@ -342,7 +342,30 @@
       addBlock(workshop.x, loftY, workshop.z + dz, dz === -6 ? "diamond" : "stoneBrick");
     }
     addBlock(workshop.x - 1, loftY + 1, workshop.z - 6, "redstoneLamp");
-    addSignBoard(workshop.x, loftY, workshop.z - 6.7, "2: W / ^", "#52e5ff");
+    addSignBoard(workshop.x - 1.25, loftY, workshop.z - 6.3, "2: W / ^", "#52e5ff");
+
+    // New small platform off Project 2 with Pressure Plate
+    addBlock(workshop.x, loftY, workshop.z - 7, "stoneBrick");
+    for (let ox = -1; ox <= 1; ox++) {
+      for (let oz = -10; oz <= -8; oz++) {
+        const isCenter = ox === 0 && oz === -9;
+        const matKey = isCenter ? "stoneBrick" : Math.abs(ox) === 1 ? "purpur" : "diamond";
+        addBlock(workshop.x + ox, loftY + 0.5, workshop.z + oz, matKey);
+      }
+    }
+    addBlock(workshop.x - 1, loftY + 1.5, workshop.z - 10, "glowstone");
+    addBlock(workshop.x + 1, loftY + 1.5, workshop.z - 10, "glowstone");
+
+    const plateRestY = loftY + 0.5 + 0.05;
+    const platePressedY = loftY + 0.5 + 0.015;
+    const pressurePlateMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.78, 0.09, 0.78),
+      materials.gold
+    );
+    pressurePlateMesh.position.set(workshop.x, plateRestY, workshop.z - 9);
+    pressurePlateMesh.castShadow = true;
+    pressurePlateMesh.receiveShadow = true;
+    worldGroup.add(pressurePlateMesh);
 
     // Branch 3 (Right / D / ArrowRight): Robotics
     for (let dx = 2; dx <= 5; dx++) {
@@ -406,7 +429,8 @@
         1: { x: workshop.x - 4.5, y: loftY, z: workshop.z },
         2: { x: workshop.x, y: loftY, z: workshop.z - 5.5 },
         3: { x: workshop.x + 4.5, y: loftY, z: workshop.z }
-      }
+      },
+      pressurePlate: { x: workshop.x, y: loftY + 0.5, z: workshop.z - 9 }
     };
 
     // Stepping stones & glowing under-markers
@@ -470,9 +494,15 @@
 
     scene.add(worldGroup);
 
-    function animateDecor(time) {
+    function animateDecor(time, isPlatePressed) {
       beaconBeam.rotation.y = time * 0.9;
       ropePivot.rotation.z = Math.sin(time * 2.1) * 0.03;
+      const targetPlateY = isPlatePressed ? platePressedY : plateRestY;
+      pressurePlateMesh.position.y = THREE.MathUtils.lerp(
+        pressurePlateMesh.position.y,
+        targetPlateY,
+        0.25
+      );
       clouds.forEach((c) => {
         c.mesh.position.x = c.baseX + Math.sin(time * 0.12 * c.speed) * 2.5;
       });

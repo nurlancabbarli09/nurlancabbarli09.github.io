@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/circular-carousel.css" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -103,7 +104,7 @@
       <button id="next-stage-btn" class="mc-btn mc-btn-small" type="button" title="Next Checkpoint">Next &rarr;</button>
     </div>
     <div class="hud-socials" aria-label="Social links">
-      <a class="social-slot" href="https://github.com" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub">
+      <a class="social-slot" href="https://github.com/nurlancabbarli09" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.56 9.56 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.86v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
       </a>
       <a class="social-slot" href="https://linkedin.com" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn">
@@ -308,18 +309,16 @@
               <h3>Hour of AI — Detailed Info</h3>
             </div>
             <p class="card-body">
-              Participated in the Hour of AI initiative, introducing and exploring artificial intelligence concepts, hands-on demos, and real-world applications.
+              Participated in the Hour of AI initiative, guiding school students through interactive coding and AI activities, hands-on demos, and certificate celebrations.
             </p>
             <ul class="detail-list">
-              <li><strong>Focus:</strong> AI literacy, interactive problem solving, and community outreach.</li>
-              <li><strong>Context:</strong> ADA University / Hour of AI event showcase.</li>
-              <li><strong>Notes:</strong> Add your slides, event photos, or key takeaways right here.</li>
+              <li><strong>Focus:</strong> AI literacy, interactive coding games, and mentoring students.</li>
+              <li><strong>Context:</strong> CS Education Week / Hour of AI school outreach.</li>
+              <li><strong>Photos:</strong> Press <kbd>W</kbd> / <kbd>&uarr;</kbd> again to step onto the pressure plate ahead.</li>
             </ul>
-            <!-- Swap the placeholder below with <img src="images/hour-of-ai.jpg" alt="..." /> when ready -->
-            <div class="detail-media-slot">
-              <span>Picture Slot — Add Hour of AI photo or screenshot here later</span>
-            </div>
+
             <div class="card-actions">
+              <button id="p2-plate-btn" class="mc-btn mc-btn-small" type="button">Step on Pressure Plate [W]</button>
               <a class="mc-btn mc-btn-primary mc-btn-small" href="https://www.youtube.com/watch?v=BkBThtW97sE" target="_blank" rel="noopener noreferrer">Watch Video &rarr;</a>
             </div>
           </div>
@@ -447,24 +446,47 @@
 
         <div class="social-row">
           <a href="mailto:hello@example.com" class="social-pill">Email</a>
-          <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="social-pill">GitHub</a>
+          <a href="https://github.com/nurlancabbarli09" target="_blank" rel="noopener noreferrer" class="social-pill">GitHub</a>
           <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="social-pill">LinkedIn</a>
         </div>
       </article>
     </section>
   </main>
 
-  <!-- Three.js (r128 UMD so it works on both http:// and file://) -->
+  <!-- Animated Photo Viewer triggered by Project 2 Pressure Plate -->
+  <div id="photo-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Hour of AI photo gallery" hidden>
+    <div class="lightbox-card">
+      <div class="lightbox-bar">
+        <span id="lightbox-caption" class="pixel-mini">HOUR OF AI</span>
+        <span class="lightbox-hint">Drag, Click, or Scroll to spin &bull; <kbd>ESC</kbd> to exit</span>
+        <button id="lightbox-close" class="mc-btn mc-btn-small" type="button" aria-label="Exit gallery">Exit [ESC]</button>
+      </div>
+      <div id="circular-carousel-host" class="circular-carousel-host"></div>
+      <div class="lightbox-nav">
+        <button id="lightbox-prev" class="mc-btn mc-btn-small" type="button">&larr; Prev</button>
+        <div id="lightbox-dots" class="lightbox-dots" aria-hidden="true"></div>
+        <button id="lightbox-next" class="mc-btn mc-btn-small" type="button">Next &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js & GSAP (UMD so it works on both http:// and file://) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    // Fallback if cdnjs is unreachable
     if (!window.THREE) {
       document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+    }
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script>
+    if (!window.gsap) {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"><\/script>');
     }
   </script>
   <script src="js/textures.js"></script>
   <script src="js/player.js"></script>
   <script src="js/world.js"></script>
+  <script src="js/circular-carousel.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
