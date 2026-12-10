@@ -7,13 +7,14 @@
   <meta name="description" content="Interactive scroll-driven Minecraft-style 3D parkour portfolio of Nurlan Jabbarli, IT student at ADA University." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/circular-carousel.css" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body>
+<body class="normal-mode">
   <!-- Fixed 3D WebGL Canvas -->
   <canvas id="world-canvas" aria-label="Interactive 3D Minecraft Parkour World"></canvas>
+  <canvas id="shape-waves-background" aria-hidden="true"></canvas>
 
   <!-- Loading Overlay -->
   <div id="loader" class="loader" role="status" aria-live="polite">
@@ -24,50 +25,58 @@
     </div>
   </div>
 
-  <!-- Top HUD: Brand + Minecraft Hotbar Navigation -->
+  <!-- Top HUD: Brand + Menu -->
   <header class="hud-top">
     <a href="#home" class="brand" data-nav="0">
       <span class="brand-block" aria-hidden="true"></span>
       <span class="brand-name">NURLAN<span class="accent">.DEV</span></span>
     </a>
 
-    <nav class="hotbar" aria-label="Portfolio sections">
-      <button class="hotbar-slot active" data-stage="0" type="button" title="Home (Spawn)">
-        <span class="slot-num">1</span>
-        <span class="slot-icon icon-grass" aria-hidden="true"></span>
-        <span class="slot-label">Home</span>
-      </button>
-      <button class="hotbar-slot" data-stage="1" type="button" title="About">
-        <span class="slot-num">2</span>
-        <span class="slot-icon icon-oak" aria-hidden="true"></span>
-        <span class="slot-label">About</span>
-      </button>
-      <button class="hotbar-slot" data-stage="2" type="button" title="Projects">
-        <span class="slot-num">3</span>
-        <span class="slot-icon icon-redstone" aria-hidden="true"></span>
-        <span class="slot-label">Projects</span>
-      </button>
-      <button class="hotbar-slot" data-stage="3" type="button" title="Skills">
-        <span class="slot-num">4</span>
-        <span class="slot-icon icon-diamond" aria-hidden="true"></span>
-        <span class="slot-label">Skills</span>
-      </button>
-      <button class="hotbar-slot" data-stage="4" type="button" title="Activities">
-        <span class="slot-num">5</span>
-        <span class="slot-icon icon-emerald" aria-hidden="true"></span>
-        <span class="slot-label">Activities</span>
-      </button>
-      <button class="hotbar-slot" data-stage="5" type="button" title="Contact">
-        <span class="slot-num">6</span>
-        <span class="slot-icon icon-gold" aria-hidden="true"></span>
-        <span class="slot-label">Contact</span>
-      </button>
-    </nav>
+    <button id="menu-toggle" class="sm-menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu-panel" aria-label="Open menu">
+      <span class="sm-menu-toggle-label" aria-hidden="true">Menu</span>
+      <span class="sm-menu-icon" aria-hidden="true">
+        <span class="sm-menu-icon-line"></span>
+        <span class="sm-menu-icon-line sm-menu-icon-line-vertical"></span>
+      </span>
+    </button>
+
+    <button id="mode-toggle" class="mode-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to MC mode">
+      <span class="mode-toggle-label">MC MODE</span>
+      <span class="mode-toggle-track" aria-hidden="true"><span class="mode-toggle-thumb"></span></span>
+    </button>
 
     <div class="hud-coords" aria-live="polite">
       <span class="coord-badge" id="biome-badge">Spawn Plains</span>
     </div>
   </header>
+
+  <div id="site-menu" class="sm-menu" aria-hidden="true">
+    <div class="sm-menu-underlays" aria-hidden="true">
+      <span class="sm-menu-underlay"></span>
+      <span class="sm-menu-underlay"></span>
+    </div>
+    <nav id="site-menu-panel" class="sm-menu-panel" aria-label="Portfolio sections" inert>
+      <div class="sm-menu-panel-inner">
+        <p class="sm-menu-eyebrow">Explore</p>
+        <ul class="sm-menu-list">
+          <li><a class="sm-menu-item active" href="#home" data-nav="0" aria-label="Go to Home"><span class="sm-menu-item-label">Home</span></a></li>
+          <li><a class="sm-menu-item" href="#about" data-nav="1" aria-label="Go to About"><span class="sm-menu-item-label">About</span></a></li>
+          <li><a class="sm-menu-item" href="#projects-overview" data-nav="2" aria-label="Go to Projects"><span class="sm-menu-item-label">Projects</span></a></li>
+          <li><a class="sm-menu-item" href="#skills" data-nav="3" aria-label="Go to Skills"><span class="sm-menu-item-label">Skills</span></a></li>
+          <li><a class="sm-menu-item" href="#activities" data-nav="4" aria-label="Go to Activities"><span class="sm-menu-item-label">Activities</span></a></li>
+          <li class="sm-menu-interest"><a class="sm-menu-item" href="#normal-interests" data-menu-interest aria-label="Go to Interests"><span class="sm-menu-item-label">Interests</span></a></li>
+          <li><a class="sm-menu-item" href="#contact" data-nav="5" aria-label="Go to Contact"><span class="sm-menu-item-label">Contact</span></a></li>
+        </ul>
+        <div class="sm-menu-socials">
+          <p class="sm-menu-socials-title">Connect</p>
+          <div class="sm-menu-social-links">
+            <a href="https://github.com/nurlancabbarli09" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://www.linkedin.com/in/nurlan-c-b99325455/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </div>
 
   <!-- Minecraft-style Advancement Toast -->
   <div id="mc-toast" class="mc-toast" role="status" aria-live="polite" aria-atomic="true">
@@ -107,7 +116,7 @@
       <a class="social-slot" href="https://github.com/nurlancabbarli09" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.56 9.56 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.86v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
       </a>
-      <a class="social-slot" href="https://linkedin.com" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn">
+      <a class="social-slot" href="https://www.linkedin.com/in/nurlan-c-b99325455/" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/></svg>
       </a>
     </div>
@@ -118,6 +127,14 @@
     <!-- STAGE 0: HOME -->
     <section id="home" class="stage-section align-left" data-stage="0">
       <article class="voxel-card hero-card">
+        <div class="normal-portrait">
+          <img
+            class="normal-portrait-image"
+            src="images/nurlan-profile.jpeg"
+            alt="Portrait of Nurlan Jabbarli"
+          />
+        </div>
+        <p class="normal-hero-kicker">INFORMATION TECHNOLOGY STUDENT</p>
         <div class="card-tag">SPAWN POINT // 01</div>
         <h1 class="hero-title">
           Hi, I'm <span class="highlight">Nurlan Jabbarli</span>
@@ -128,8 +145,11 @@
         <p class="card-body">
           Welcome to my interactive 3D voxel portfolio. Scroll down to guide the player across the parkour islands—from my background and projects to my skills, achievements, and contact portal.
         </p>
+        <p class="card-body normal-hero-description">
+          I’m an IT student at ADA University, competitive programmer, and curious builder. I enjoy turning ideas into thoughtful software and learning by making things.
+        </p>
         <div class="card-actions">
-          <button class="mc-btn mc-btn-primary" type="button" data-jump="1">Start Parkour &darr;</button>
+          <button class="mc-btn mc-btn-primary" type="button" data-jump="1"><span class="mc-home-action">Start Parkour &darr;</span><span class="normal-home-action">About Me</span></button>
           <button class="mc-btn" type="button" data-jump="2">View Projects</button>
         </div>
         <div class="scroll-cue">
@@ -142,6 +162,7 @@
     <!-- STAGE 1: ABOUT -->
     <section id="about" class="stage-section align-right" data-stage="1">
       <article class="voxel-card">
+        <p class="normal-section-eyebrow">A LITTLE ABOUT ME</p>
         <div class="card-tag">OAK MEADOW // 02</div>
         <h2>About Me</h2>
         <p class="card-body">
@@ -174,11 +195,15 @@
     <!-- STAGE 2: PROJECTS -->
     <section id="projects" class="stage-section align-left" data-stage="2">
       <article class="voxel-card wide-card">
+        <p class="normal-section-eyebrow">SELECTED WORK</p>
         <div class="card-tag" id="projects-stage-tag">REDSTONE WORKSHOP // 03</div>
 
         <!-- Floor 1 Overview -->
         <div id="projects-overview">
           <h2>Projects</h2>
+          <p class="card-body normal-projects-description">
+            A selection of projects across digital logic, AI education, and robotics.
+          </p>
           <p class="card-body">
             Core projects I've worked on. Press <kbd>E</kbd> to grab the rope and climb to the 2nd floor for detailed project info.
           </p>
@@ -194,6 +219,7 @@
                   <h3>Logic Gates</h3>
                 </div>
                 <p>Video showcase available on YouTube. Climb to the 2nd floor for detailed notes.</p>
+                <p class="normal-project-description">Built and demonstrated digital logic circuits to explore how binary signals power computation.</p>
                 <div class="tag-row">
                   <span>Digital Logic</span><span>Dir 1: A / &larr;</span>
                 </div>
@@ -214,6 +240,7 @@
                   <h3>Hour of AI</h3>
                 </div>
                 <p>Video showcase available on YouTube. Climb to the 2nd floor for detailed notes.</p>
+                <p class="normal-project-description">Helped students explore AI and algorithms through interactive activities and hands-on demos.</p>
                 <div class="tag-row">
                   <span>AI</span><span>Dir 2: W / &uarr;</span>
                 </div>
@@ -234,6 +261,7 @@
                   <h3>Robotics</h3>
                 </div>
                 <p>Video showcase available on YouTube. Climb to the 2nd floor for detailed notes.</p>
+                <p class="normal-project-description">Designed and tested a robotics build combining sensors, mechanical assembly, and control logic.</p>
                 <div class="tag-row">
                   <span>Hardware &amp; Code</span><span>Dir 3: D / &rarr;</span>
                 </div>
@@ -352,6 +380,7 @@
     <!-- STAGE 3: SKILLS -->
     <section id="skills" class="stage-section align-right" data-stage="3">
       <article class="voxel-card">
+        <p class="normal-section-eyebrow">WHAT I WORK WITH</p>
         <div class="card-tag">DIAMOND CAVERN // 04</div>
         <h2>Skills &amp; Interests</h2>
         <p class="card-body">
@@ -374,9 +403,39 @@
         <div class="chip-cloud">
           <span class="chip">Software Development</span>
           <span class="chip">Competitive Programming</span>
-          <span class="chip">Chess</span>
-          <span class="chip">Gym</span>
-          <span class="chip">Gaming</span>
+          <span class="chip normal-hidden-interest">Chess</span>
+          <span class="chip normal-hidden-interest">Gym</span>
+          <span class="chip normal-hidden-interest">Gaming</span>
+        </div>
+      </article>
+    </section>
+
+    <section id="normal-interests" class="normal-interests-section" aria-labelledby="normal-interests-title">
+      <article class="voxel-card wide-card">
+        <p class="normal-section-eyebrow">BEYOND THE CLASSROOM</p>
+        <h2 id="normal-interests-title">Interests</h2>
+        <p class="card-body">A few things I enjoy learning, practicing, and making time for.</p>
+        <div class="interest-tabs" role="tablist" aria-label="Personal interests">
+          <button class="interest-tab active" id="interest-tab-study" type="button" role="tab" aria-selected="true" aria-controls="interest-panel-study" data-interest-tab="study">Study</button>
+          <button class="interest-tab" id="interest-tab-chess" type="button" role="tab" aria-selected="false" aria-controls="interest-panel-chess" data-interest-tab="chess" tabindex="-1">Chess</button>
+          <button class="interest-tab" id="interest-tab-gaming" type="button" role="tab" aria-selected="false" aria-controls="interest-panel-gaming" data-interest-tab="gaming" tabindex="-1">Gaming</button>
+          <button class="interest-tab" id="interest-tab-gym" type="button" role="tab" aria-selected="false" aria-controls="interest-panel-gym" data-interest-tab="gym" tabindex="-1">Gym</button>
+        </div>
+        <div class="interest-panel" id="interest-panel-study" role="tabpanel" aria-labelledby="interest-tab-study" data-interest-panel="study">
+          <h3>Always learning</h3>
+          <p>I study Information Technology at ADA University and enjoy exploring software development, algorithms, and the ideas behind how technology works.</p>
+        </div>
+        <div class="interest-panel" id="interest-panel-chess" role="tabpanel" aria-labelledby="interest-tab-chess" data-interest-panel="chess" hidden>
+          <h3>Chess</h3>
+          <p>I enjoy the strategy and patience chess demands, and the challenge of finding a clear plan one move at a time.</p>
+        </div>
+        <div class="interest-panel" id="interest-panel-gaming" role="tabpanel" aria-labelledby="interest-tab-gaming" data-interest-panel="gaming" hidden>
+          <h3>Gaming</h3>
+          <p>Games are a fun way to explore imaginative worlds, solve problems, and appreciate thoughtful design.</p>
+        </div>
+        <div class="interest-panel" id="interest-panel-gym" role="tabpanel" aria-labelledby="interest-tab-gym" data-interest-panel="gym" hidden>
+          <h3>Gym</h3>
+          <p>Training helps me stay consistent, challenge myself, and make progress through small steps over time.</p>
         </div>
       </article>
     </section>
@@ -384,6 +443,7 @@
     <!-- STAGE 4: ACTIVITIES -->
     <section id="activities" class="stage-section align-left" data-stage="4">
       <article class="voxel-card">
+        <p class="normal-section-eyebrow">MILESTONES</p>
         <div class="card-tag">EMERALD TEMPLE // 05</div>
         <h2>Activities &amp; Achievements</h2>
         <p class="card-body">
@@ -418,10 +478,14 @@
     <!-- STAGE 5: CONTACT -->
     <section id="contact" class="stage-section align-right" data-stage="5">
       <article class="voxel-card">
+        <p class="normal-section-eyebrow">GET IN TOUCH</p>
         <div class="card-tag">BEACON FINISH // 06</div>
-        <h2>Contact &amp; Warp Gate</h2>
+        <h2><span class="mc-contact-title">Contact &amp; Warp Gate</span><span class="normal-contact-title">Let’s connect</span></h2>
         <p class="card-body">
           You made it to the Golden Beacon! Have a project, question, or collaboration in mind? Send a message below.
+        </p>
+        <p class="card-body normal-contact-description">
+          Have a project idea or want to connect? Send me a message.
         </p>
 
         <form id="contact-form" class="contact-form">
@@ -439,7 +503,7 @@
           </div>
           <div class="card-actions">
             <button type="submit" class="mc-btn mc-btn-primary">Send Signal</button>
-            <button type="button" class="mc-btn" id="replay-btn" data-jump="0">Replay Parkour &uarr;</button>
+            <button type="button" class="mc-btn normal-hidden-control" id="replay-btn" data-jump="0">Replay Parkour &uarr;</button>
           </div>
           <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
         </form>
@@ -447,10 +511,15 @@
         <div class="social-row">
           <a href="mailto:hello@example.com" class="social-pill">Email</a>
           <a href="https://github.com/nurlancabbarli09" target="_blank" rel="noopener noreferrer" class="social-pill">GitHub</a>
-          <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="social-pill">LinkedIn</a>
+          <a href="https://www.linkedin.com/in/nurlan-c-b99325455/" target="_blank" rel="noopener noreferrer" class="social-pill">LinkedIn</a>
         </div>
       </article>
     </section>
+
+    <footer class="normal-footer">
+      <span>&copy; 2026 Nurlan Jabbarli</span>
+      <a href="#home">Back to top <span aria-hidden="true">&uarr;</span></a>
+    </footer>
   </main>
 
   <!-- Animated Photo Viewer triggered by Project 2 Pressure Plate -->
@@ -483,10 +552,20 @@
       document.write('<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"><\/script>');
     }
   </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    if (!window.ScrollTrigger) {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"><\/script>');
+    }
+  </script>
   <script src="js/textures.js"></script>
   <script src="js/player.js"></script>
   <script src="js/world.js"></script>
   <script src="js/circular-carousel.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/staggered-menu.js"></script>
+  <script src="js/normal-mode-animation.js"></script>
+  <script src="js/gradual-blur.js"></script>
+  <script src="js/shape-waves.js"></script>
 </body>
 </html>

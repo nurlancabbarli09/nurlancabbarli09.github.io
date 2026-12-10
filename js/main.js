@@ -1,13 +1,72 @@
 /* Main Application Loop, Scroll-to-Parkour Sync & HUD Controller */
 (function () {
+  const modeToggle = document.getElementById("mode-toggle");
+
+  function setDisplayMode(isMcMode) {
+    document.body.classList.toggle("normal-mode", !isMcMode);
+    if (modeToggle) {
+      modeToggle.setAttribute("aria-checked", String(isMcMode));
+      modeToggle.setAttribute("aria-label", isMcMode ? "Switch to Normal mode" : "Switch to MC mode");
+    }
+  }
+
+  setDisplayMode(false);
+
+  if (modeToggle) {
+    modeToggle.addEventListener("click", () => {
+      const nextIsMcMode = document.body.classList.contains("normal-mode");
+      setDisplayMode(nextIsMcMode);
+      requestAnimationFrame(() => {
+        computeAnchors();
+        targetProgress = scrollYToProgress(window.scrollY);
+        currentProgress = targetProgress;
+        updateHUD(currentProgress);
+      });
+    });
+  }
+
+  const interestTabs = Array.from(document.querySelectorAll("[data-interest-tab]"));
+  const interestPanels = Array.from(document.querySelectorAll("[data-interest-panel]"));
+
+  function activateInterestTab(tab) {
+    const activeInterest = tab.dataset.interestTab;
+    interestTabs.forEach((interestTab) => {
+      const isActive = interestTab === tab;
+      interestTab.classList.toggle("active", isActive);
+      interestTab.setAttribute("aria-selected", String(isActive));
+      interestTab.tabIndex = isActive ? 0 : -1;
+    });
+    interestPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.interestPanel !== activeInterest;
+    });
+  }
+
+  interestTabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => activateInterestTab(tab));
+    tab.addEventListener("keydown", (event) => {
+      let nextIndex = index;
+      if (event.key === "ArrowRight") nextIndex = (index + 1) % interestTabs.length;
+      else if (event.key === "ArrowLeft") nextIndex = (index - 1 + interestTabs.length) % interestTabs.length;
+      else if (event.key === "Home") nextIndex = 0;
+      else if (event.key === "End") nextIndex = interestTabs.length - 1;
+      else return;
+
+      event.preventDefault();
+      interestTabs[nextIndex].focus();
+      activateInterestTab(interestTabs[nextIndex]);
+    });
+  });
+
   const loaderEl = document.getElementById("loader");
   const canvas = document.getElementById("world-canvas");
   const sections = Array.from(document.querySelectorAll(".stage-section"));
-  const hotbarSlots = Array.from(document.querySelectorAll(".hotbar-slot"));
+  const menuStageLinks = Array.from(document.querySelectorAll(".sm-menu-item[data-nav]"));
+  const menuInterestLink = document.querySelector("[data-menu-interest]");
   const jumpTriggers = Array.from(document.querySelectorAll("[data-jump], [data-nav]"));
   const prevBtn = document.getElementById("prev-stage-btn");
   const nextBtn = document.getElementById("next-stage-btn");
   const biomeBadge = document.getElementById("biome-badge");
+  const normalInterestsSection = document.getElementById("normal-interests");
   const xpStageLabel = document.getElementById("xp-stage-label");
   const xpPercent = document.getElementById("xp-percent");
   const xpFill = document.getElementById("xp-fill");
@@ -141,13 +200,6 @@
   }
 
   // Event Bindings
-  hotbarSlots.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const idx = parseInt(btn.dataset.stage, 10);
-      if (!Number.isNaN(idx)) jumpToStage(idx);
-    });
-  });
-
   jumpTriggers.forEach((el) => {
     el.addEventListener("click", (e) => {
       const raw = el.dataset.jump !== undefined ? el.dataset.jump : el.dataset.nav;
@@ -703,9 +755,17 @@
     sections.forEach((sec, i) => {
       sec.classList.toggle("is-current", i === nearest);
     });
-    hotbarSlots.forEach((slot, i) => {
-      slot.classList.toggle("active", i === nearest);
+    let isInInterests = false;
+    if (normalInterestsSection) {
+      const bounds = normalInterestsSection.getBoundingClientRect();
+      isInInterests = bounds.top <= window.innerHeight * 0.55 && bounds.bottom >= window.innerHeight * 0.45;
+    }
+    menuStageLinks.forEach((link) => {
+      link.classList.toggle("active", Number(link.dataset.nav) === nearest && !isInInterests);
     });
+    if (menuInterestLink) {
+      menuInterestLink.classList.toggle("active", document.body.classList.contains("normal-mode") && isInInterests);
+    }
 
     if (biomeBadge) biomeBadge.textContent = stageData.biome;
     if (xpStageLabel) {
