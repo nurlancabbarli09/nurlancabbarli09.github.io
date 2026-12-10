@@ -2987,3 +2987,48 @@ kbd {
     transition: none;
   }
 }
+
+/* MC MODE switch: sit inside the sidebar instead of floating over it */
+.normal-mode .mode-toggle {
+  position: static;
+  align-self: flex-start;
+  margin: -12px 0 0 2px;   /* top, right, bottom, left: use this to nudge it */
+}
+
+/* Top-bar layout (tablet/phone): keep it on the right of the bar */
+@media (max-width: 1023px) {
+  .normal-mode .hud-top {
+    padding-right: 12px;
+  }
+
+  .normal-mode .mode-toggle {
+    align-self: center;
+    margin: 0 0 0 auto;
+  }
+}
+
+/* MC mode: move the switch under the NURLAN.DEV brand */
+@media (min-width: 601px) {
+  body:not(.normal-mode) .mode-toggle {
+    top: 62px;     /* distance from the top: bigger = lower */
+    left: 22px;    /* same left edge as the brand box */
+    right: auto;   /* cancel the old right-side position */
+  }
+}
+
+/* Minecraft mode: hotbar, no Menu button */
+body:not(.normal-mode) .sm-menu-toggle {
+  display: none;
+}
+
+/* Normal mode: Menu button, no hotbar */
+.normal-mode .hotbar {
+  display: none;
+}
+
+.sm-menu-panel,
+.sm-menu-underlay,
+.sm-menu.is-open .sm-menu-panel,
+.sm-menu.is-open .sm-menu-underlay {
+  transform: none;
+}
